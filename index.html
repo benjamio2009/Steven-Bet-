@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b50916">
+<title>STEVEN BET — Prototype</title>
+<style>
+:root{--red:#c8101e;--dark:#111;--panel:#1d1d1d;--muted:#aaa;--green:#21b66f}
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#fff;font:15px Arial,sans-serif}
+header{background:linear-gradient(120deg,#b50916,#52060c);padding:18px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #0008}
+.brand{font-size:25px;font-weight:900;letter-spacing:1px}.brand span{color:#111;background:#fff;padding:2px 5px;border-radius:4px}
+.sub{font-size:11px;color:#f4c7ca;margin-top:4px}
+.wallet{float:right;text-align:right;font-weight:bold}.wallet small{display:block;color:#ffdadd;font-weight:normal}
+nav{display:flex;gap:8px;padding:12px;background:#181818;overflow:auto}
+nav button,.filter{border:0;border-radius:20px;padding:9px 13px;background:#303030;color:#fff;white-space:nowrap}
+nav button.active,.filter.active{background:var(--red)}
+main{padding:14px;max-width:720px;margin:auto}
+.notice{background:#2b2020;border:1px solid #713038;color:#ffdadd;padding:10px 12px;border-radius:9px;font-size:12px;margin-bottom:14px}
+h2{font-size:17px;margin:16px 0 10px}
+.filters{display:flex;gap:7px;overflow:auto;margin-bottom:12px}
+.match{background:var(--panel);border:1px solid #333;border-radius:12px;padding:13px;margin:10px 0}
+.league{font-size:11px;color:#bbb;margin-bottom:12px}
+.teams{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:13px}
+.vs{color:#888;font-size:12px}
+.odds{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.odds button{background:#303030;color:white;border:1px solid #444;border-radius:8px;padding:10px 4px;font-weight:bold}
+.odds button small{display:block;color:#bbb;font-weight:normal;margin-bottom:5px}
+.odds button.selected{background:#6e0c15;border:1px solid #ff5260}
+.bottom{position:sticky;bottom:0;background:#181818;border-top:1px solid #333;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.primary{background:var(--red);border:0;color:#fff;border-radius:8px;padding:11px 15px;font-weight:bold}
+.secondary{background:#333;border:0;color:#fff;border-radius:8px;padding:10px}
+.card{background:var(--panel);padding:14px;border-radius:12px;border:1px solid #333;margin:12px 0}
+input{width:100%;padding:11px;border-radius:8px;border:1px solid #555;background:#111;color:white;margin:8px 0}
+.small{font-size:12px;color:var(--muted)}
+.hidden{display:none}
+#slipItems{font-size:13px;line-height:1.6}
+footer{text-align:center;color:#777;font-size:11px;padding:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wallet"><small>DEMO WALLET</small><span id="balance">10,000</span> credits</div>
+  <div class="brand">STEVEN <span>BET</span></div>
+  <div class="sub">FOOTBALL • VIRTUAL-MONEY DEMO</div>
+</header>
+<nav>
+  <button class="active" data-page="matches">Matches</button>
+  <button data-page="slip">Bet Slip <b id="slipCount">0</b></button>
+  <button data-page="account">My Account</button>
+</nav>
+<main>
+<section id="matches">
+  <div class="notice">DEMO ONLY: This prototype uses fictional matches and virtual credits. No real deposits, withdrawals or cash prizes.</div>
+  <h2>Football matches</h2>
+  <div class="filters">
+    <button class="filter active">All</button><button class="filter">Today</button><button class="filter">Tomorrow</button>
+  </div>
+  <div id="matchList"></div>
+</section>
+<section id="slip" class="hidden">
+  <h2>Your bet slip</h2>
+  <div class="card"><div id="slipItems">No selections yet. Choose odds from the Matches tab.</div></div>
+  <div class="card">
+    <label for="stake">Virtual stake (credits)</label>
+    <input id="stake" type="number" min="1" max="10000" value="100">
+    <div class="small">Potential return: <b id="return">0</b> credits</div>
+    <button class="primary" id="placeBet" style="width:100%;margin-top:12px">Place demo bet</button>
+    <p class="small">A demo bet only changes your practice balance.</p>
+  </div>
+  <div class="card"><b>Recent demo bets</b><div id="history" class="small">No bets placed yet.</div></div>
+</section>
+<section id="account" class="hidden">
+  <h2>My account</h2>
+  <div class="card"><b>Demo profile</b><p class="small">Guest user • No personal information required</p><b>Virtual balance: <span id="accountBalance">10,000</span> credits</b></div>
+  <div class="card"><b>How this prototype works</b><p class="small">Select a fictional match and odds, enter a virtual stake, then place a demo bet. This prototype does not connect to live sports data or payment services.</p><button class="secondary" id="reset">Reset demo balance</button></div>
+</section>
+</main>
+<div class="bottom"><div><small class="small">Selected odds</small><div id="summary">No selections</div></div><button class="primary" id="goSlip">View bet slip</button></div>
+<footer>STEVEN BET prototype • Red & black • Virtual credits only</footer>
+<script>
+const games=[
+ {league:"ENGLISH PREMIER LEAGUE • DEMO",home:"London Reds",away:"Manchester Blue",odds:[1.85,3.40,4.10]},
+ {league:"SPANISH LEAGUE • DEMO",home:"Madrid Stars",away:"Catalonia FC",odds:[2.10,3.20,3.25]},
+ {league:"ITALIAN LEAGUE • DEMO",home:"Milan City",away:"Rome United",odds:[2.35,3.00,2.90]},
+ {league:"AFRICAN CUP • DEMO",home:"Lagos Warriors",away:"Accra Lions",odds:[1.95,3.10,3.75]}
+];
+let balance=10000, selections=[], history=[];
+const labels=["1","X","2"];
+function money(n){return Number(n).toLocaleString("en-US")}
+function renderGames(){
+ document.getElementById("matchList").innerHTML=games.map((g,i)=>`<article class="match"><div class="league">${g.league}</div><div class="teams"><span>${g.home}</span><span class="vs">VS</span><span>${g.away}</span></div><div class="odds">${g.odds.map((o,j)=>`<button class="${selections.some(s=>s.i===i&&s.j===j)?"selected":""}" onclick="toggle(${i},${j})"><small>${labels[j]}</small>${o.toFixed(2)}</button>`).join("")}</div></article>`).join("");
+}
+function toggle(i,j){let at=selections.findIndex(s=>s.i===i);if(at>=0&&selections[at].j===j)selections.splice(at,1);else if(at>=0)selections[at]={i,j};else selections.push({i,j});renderGames();renderSlip();}
+function renderSlip(){
+ document.getElementById("slipCount").textContent=selections.length;
+ document.getElementById("summary").textContent=selections.length?selections.length+" selection(s)":"No selections";
+ document.getElementById("slipItems").innerHTML=selections.length?selections.map(s=>`${games[s.i].home} vs ${games[s.i].away} — ${labels[s.j]} @ ${games[s.i].odds[s.j].toFixed(2)}`).join("<br>"):"No selections yet. Choose odds from the Matches tab.";
+ calc();
+}
+function calc(){let stake=Number(document.getElementById("stake").value)||0;let mult=selections.reduce((a,s)=>a*games[s.i].odds[s.j],1);document.getElementById("return").textContent=money(stake*mult);}
+function setBalance(){document.getElementById("balance").textContent=money(balance);document.getElementById("accountBalance").textContent=money(balance);}
+function show(page){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(page).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.page));
+document.getElementById("goSlip").onclick=()=>show("slip");
+document.getElementById("stake").oninput=calc;
+document.getElementById("placeBet").onclick=()=>{
+ let stake=Number(document.getElementById("stake").value)||0;
+ if(!selections.length)return alert("Please select at least one set of odds.");
+ if(stake<1||stake>balance)return alert("Enter a stake between 1 and your available demo balance.");
+ let mult=selections.reduce((a,s)=>a*games[s.i].odds[s.j],1),ret=Math.round(stake*mult);
+ balance-=stake;history.unshift(`Stake ${money(stake)} credits • Potential return ${money(ret)} credits • Demo bet`);
+ document.getElementById("history").innerHTML=history.join("<br>");
+ selections=[];setBalance();renderGames();renderSlip();alert("Demo bet placed. No real money was used.");
+};
+document.getElementById("reset").onclick=()=>{balance=10000;history=[];document.getElementById("history").textContent="No bets placed yet.";setBalance();alert("Demo balance reset.");};
+renderGames();renderSlip();setBalance();
+</script>
+</body>
+</html>
